@@ -25,7 +25,5 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
-      - key: SMTP_EMAIL
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
+      - key: ENABLE_MFA
+        value: "false"

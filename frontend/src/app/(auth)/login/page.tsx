@@ -14,7 +14,15 @@ export default function Login() {
   const [error, setError] = useState("");
   const router = useRouter();
 
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const isGoogleConfigured = Boolean(googleClientId && googleClientId !== "mock_google_id_for_dev");
+
   const handleGoogleSuccess = async (credentialResponse: any) => {
+    setError("");
+    if (!credentialResponse?.credential) {
+      setError("Google did not return a credential token.");
+      return;
+    }
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/auth/oauth/google`, {
         method: "POST",
@@ -131,6 +139,7 @@ export default function Login() {
             </div>
             
             <div className="flex justify-center">
+              {isGoogleConfigured ? (
                 <GoogleLogin 
                     onSuccess={handleGoogleSuccess}
                     onError={() => setError("Google Login Failed")}
@@ -138,6 +147,11 @@ export default function Login() {
                     shape="pill"
                     width="100%"
                 />
+              ) : (
+                <p className="text-xs text-neutral-500 text-center">
+                  Google Sign-In requires <code className="text-neutral-300">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> to be configured.
+                </p>
+              )}
             </div>
           </form>
         ) : (

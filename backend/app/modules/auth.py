@@ -11,6 +11,7 @@ from app.core.security import (
     encrypt_pii,
     decrypt_pii
 )
+import asyncio
 import random
 import os
 import smtplib
@@ -101,11 +102,19 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
         encrypted_full_name=encrypt_pii(user_in.full_name) if user_in.full_name else None,
         hashed_password=get_password_hash(user_in.password),
         role="User",
-        mfa_enabled=True 
+        mfa_enabled=False
     )
     db.add(new_user)
     await db.commit()
-    return {"msg": "User created successfully. Please LOGIN to receive your MFA code via email."}
+    await db.refresh(new_user)
+
+    access_token = create_access_token(subject=new_user.id, roles=new_user.role)
+    return {
+        "msg": "User created successfully.",
+        "access_token": access_token,
+        "token_type": "bearer",
+        "mfa_pending": False,
+    }
 
 @router.post("/login")
 async def login(user_in: UserLogin, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
@@ -114,15 +123,13 @@ async def login(user_in: UserLogin, background_tasks: BackgroundTasks, db: Async
             
     if not user or not verify_password(user_in.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
-        
-    if user.mfa_enabled:
+
+    if os.getenv("ENABLE_MFA", "false").lower() == "true" and user.mfa_enabled:
         otp = str(random.randint(100000, 999999))
         user.mfa_secret = otp
         print(f"DEBUG: Setting MFA secret for {email} to {otp}")
         await db.commit()
-        await db.refresh(user) # ⬅️ Crucial: Ensure the object is synchronized with the DB
-        
-        # Queue real email sending
+        await db.refresh(user)
         threading.Thread(target=send_mfa_email, args=(email, otp), daemon=True).start()
         return {"msg": "MFA required", "mfa_pending": True}
         
@@ -158,19 +165,25 @@ async def verify_mfa(mfa_in: MFARequest, db: AsyncSession = Depends(get_db)):
 async def google_oauth_login(token: str = Header(...), db: AsyncSession = Depends(get_db)):
     # Real Google OAuth Verification
     from google.oauth2 import id_token
-    from google.auth.transport import requests
+    from google.auth.transport import requests as google_requests
     from app.core.config import settings
 
+    audience = settings.GOOGLE_CLIENT_ID.strip() if settings.GOOGLE_CLIENT_ID else None
     try:
-        # Verify the ID token
-        idinfo = id_token.verify_oauth2_token(token, requests.Request(), settings.GOOGLE_CLIENT_ID)
+        # Verify the ID token off the async event loop; pass None if audience is unset
+        idinfo = await asyncio.to_thread(
+            id_token.verify_oauth2_token,
+            token,
+            google_requests.Request(),
+            audience,
+        )
 
         # Basic Profile and Email
         email = idinfo['email'].strip().lower()
         full_name = idinfo.get('name', '')
         
         print(f"DEBUG: [oauth] Verified Google User {email}")
-    except ValueError as e:
+    except Exception as e:
         print(f"DEBUG: [oauth] Google Token Invalid: {e}")
         raise HTTPException(401, f"Invalid Google Token: {e}")
         

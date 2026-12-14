@@ -14,9 +14,16 @@ export default function Signup() {
   const [success, setSuccess] = useState("");
   const router = useRouter();
 
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const isGoogleConfigured = Boolean(googleClientId && googleClientId !== "mock_google_id_for_dev");
+
   const handleGoogleSuccess = async (credentialResponse: any) => {
     setError("");
     setSuccess("");
+    if (!credentialResponse?.credential) {
+      setError("Google did not return a credential token.");
+      return;
+    }
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/auth/oauth/google`, {
         method: "POST",
@@ -47,8 +54,14 @@ export default function Signup() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "Registration failed");
       
-      setSuccess("Account activated. Redirecting to login...");
-      setTimeout(() => router.push("/login"), 2000);
+      if (data.access_token) {
+        setToken(data.access_token);
+        setSuccess("Account activated. Entering Control Tower...");
+        setTimeout(() => router.push("/"), 800);
+      } else {
+        setSuccess("Account activated. Redirecting to login...");
+        setTimeout(() => router.push("/login"), 1200);
+      }
     } catch (err: any) {
       setError(err.message);
     }
@@ -117,14 +130,20 @@ export default function Signup() {
         </div>
 
         <div className="flex justify-center">
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => setError("Google sign-up failed. Please try again.")}
-            theme="filled_black"
-            shape="pill"
-            text="signup_with"
-            width="100%"
-          />
+          {isGoogleConfigured ? (
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => setError("Google sign-up failed. Please try again.")}
+              theme="filled_black"
+              shape="pill"
+              text="signup_with"
+              width="100%"
+            />
+          ) : (
+            <p className="text-xs text-neutral-500 text-center">
+              Google Sign-Up requires <code className="text-neutral-300">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> to be configured.
+            </p>
+          )}
         </div>
 
         <div className="mt-6 text-center text-sm text-neutral-500">
