@@ -1,0 +1,61 @@
+{
+  "entries": {
+    "c4edef0925af015572bf53860902abab9b11054f5d904872f0f270ce699bbc88": {
+      "anomaly_detected": true,
+      "anomaly_type": "Severe Port Congestion",
+      "description": "High volumes at Chennai Port due to storm warnings causing a 3-day backlog."
+    },
+    "24c28e6c2537f8a2f768fbbb1d429a28844ff618ff22d25f3c43de25e179fac3": {
+      "original_eta": "2026-04-18",
+      "predicted_eta": "2026-04-21",
+      "delay_probability_percent": 95,
+      "reasoning": "Port congestion severely limits offloading capacity."
+    },
+    "38672481e7793d08cf7585bd12322ef578c35990265aa8174bbe3ddc56ff5d8e": {
+      "risk_score": 88,
+      "risk_category": "HIGH",
+      "reason": "3-day delay incurs heavy demurrage fees and impacts downstream manufacturing.",
+      "high_risk_zones": [
+        "Chennai Port",
+        "Ennore"
+      ]
+    },
+    "e044097bb757b26f6e16b42c17b271effb4ee56501a7de07aa12a3472a87ee8e": {
+      "options": [
+        {
+          "action": "Reroute to Ennore Port",
+          "pros": [
+            "Faster offloading"
+          ],
+          "cons": [
+            "Extra trucking cost"
+          ],
+          "confidence_score": 0.85,
+          "financials": {
+            "delay_cost": 150000,
+            "rerouting_cost": 30000,
+            "penalty_avoided": 120000,
+            "net_savings": 120000
+          }
+        }
+      ],
+      "recommended_action": "Reroute via Cape of Good Hope",
+      "auto_pilot_executed": true,
+      "alternative_route": [
+        "UAE Port",
+        "Durban",
+        "Rotterdam"
+      ],
+      "policy_impact": "Compliance with Indian Maritime Safety Directive 2026-A: Mandatory storm/blockade detour protocols for Suez transit."
+    },
+    "bb6894221f4d1dd873dfe8c23dfc795ff61dd4b75c4bb67800de1e77bb0cab39": {
+      "selected_option_validated": "Reroute to Ennore Port",
+      "time_impact": "Saves 2 days",
+      "cost_impact": "Adds $2000 in transit",
+      "reliability_score": 85,
+      "comparison_summary": "Rerouting saves \u20b91.2L vs delay penalty.",
+      "self_learning_feedback": "Vendor Ennore Logistics updated: +5 Reliability."
+    }
+  },
+  "api_calls": 0
+}

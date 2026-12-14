@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #000000;
+    color: #e2e8f0;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(20, 184, 166, 0.08), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+    background-attachment: fixed;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    background-color: rgba(9, 9, 11, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(39, 39, 42, 0.6);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  
+  .glass-panel-accent {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.8), rgba(2, 6, 23, 0.9));
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.1);
+  }
+  
+  .neon-glow {
+    box-shadow: 0 0 15px rgba(20, 184, 166, 0.3), 0 0 5px rgba(20, 184, 166, 0.2);
+  }
+  
+  .neon-glow-magenta {
+    box-shadow: 0 0 15px rgba(217, 70, 239, 0.3), 0 0 5px rgba(217, 70, 239, 0.2);
+  }
+  
+  .neon-text-cyan {
+    text-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+  }
+}
+
+/* Custom scrollbar for reasoning stream */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(63, 63, 70, 0.8);
+  border-radius: 20px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(113, 113, 122, 1);
+}
+
+/* React Leaflet Dark Theme Overrides */
+.leaflet-container {
+   background: #02040a !important;
+}
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+   background-color: rgba(15, 23, 42, 0.9) !important;
+   backdrop-filter: blur(8px) !important;
+   color: #e2e8f0 !important;
+   border: 1px solid rgba(34, 211, 238, 0.3) !important;
+   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8) !important;
+}
+
+.leaflet-popup-content {
+   margin: 10px 14px !important;
+   line-height: 1.5 !important;
+}
+
+.leaflet-popup-close-button {
+   color: #94a3b8 !important;
+}
+
+.leaflet-popup-close-button:hover {
+   color: #38bdf8 !important;
+}
+
+/* Base custom marker sizing handling */
+.custom-div-icon div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Strategic Rerouting Pulse Animation */
+@keyframes reroute-pulse {
+  0% { stroke-opacity: 0.4; stroke-width: 4; }
+  50% { stroke-opacity: 1; stroke-width: 6; filter: drop-shadow(0 0 10px #14b8a6); }
+  100% { stroke-opacity: 0.4; stroke-width: 4; }
+}
+
+.reroute-neon-pulse {
+  animation: reroute-pulse 2s infinite ease-in-out;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass-panel-chaos {
+  background: rgba(10, 2, 2, 0.8) !important;
+  border: 1px solid rgba(249, 115, 22, 0.3) !important;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(249, 115, 22, 0.05) !important;
+}
